@@ -13,6 +13,11 @@ net.fabricmc.fabric.impl.crash.report.info.ThreadPrinting#fullThreadInfoToString
 # the browser); tooltips keep their default order instead
 net.fabricmc.fabric.impl.item.VanillaTooltipProviderOrder#scrapeVanillaOrder
 
+# FerriteCore: sharing block state caches needs MethodHandles (Lookup.unreflectGetter), which the
+# browser doesn't have. States keep their own cache instead: a little more memory, same behaviour.
+malte0811.ferritecore.impl.BlockStateCacheImpl#deduplicateCachePre
+malte0811.ferritecore.impl.BlockStateCacheImpl#deduplicateCachePost
+
 # Mod Menu: update checks need virtual threads and the internet; Quilt Loader isn't present
 com.terraformersmc.modmenu.util.UpdateCheckerUtil#checkForUpdates0
 com.terraformersmc.modmenu.util.mod.quilt.QuiltMod#*
