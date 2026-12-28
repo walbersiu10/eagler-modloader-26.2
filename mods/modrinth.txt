@@ -1,17 +1,1 @@
-anchoroptimizer
-appleskin
-bactromod
-betterf3
-clumps
-combat-hitboxes
-complete-shield-fixes
-crosshair-addons-public
-cull-leaves
-marlow-crystal-optimizer
-statuseffecttimer
-totemcounter
-marlow-crystal-optimizer
-morechathistory
-playerhealthindicatorplus
-shulkerboxtooltip
-ukus-armor-hud
+# No extra mods: the jars in mods/ are the full list.
