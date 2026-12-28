@@ -30,6 +30,37 @@ echo "::endgroup::"
 echo "::group::Mods"
 RUN="$WORK/run"; rm -rf "$RUN" "$RUN-patched" "$WORK/disabled-injectors.txt"; mkdir -p "$RUN/mods" "$RUN/config"
 cp "$REPO"/mods/*.jar "$RUN/mods/" 2>/dev/null || true
+# Leave out FerriteCore's fastmap mixins, so blocks keep their
+# plain state lists and property lookups instead of FastMap.
+python3 - "$RUN/mods" <<'PYMODS'
+import json, os, sys, zipfile
+OFF = {"ferritecore": ["ferritecore.fastmap.mixin.json"]}
+for name in sorted(os.listdir(sys.argv[1])):
+    if not name.endswith(".jar"):
+        continue
+    path = os.path.join(sys.argv[1], name)
+    with zipfile.ZipFile(path) as z:
+        if "fabric.mod.json" not in z.namelist():
+            continue
+        mod = json.loads(z.read("fabric.mod.json").decode("utf-8"))
+        drop = OFF.get(mod.get("id"), [])
+        mixins = mod.get("mixins") or []
+        if not drop:
+            continue
+        keep = [m for m in mixins if (m if isinstance(m, str) else m.get("config")) not in drop]
+        if len(keep) == len(mixins):
+            continue
+        mod["mixins"] = keep
+        tmp = path + ".tmp"
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+            for info in z.infolist():
+                data = z.read(info.filename)
+                if info.filename == "fabric.mod.json":
+                    data = json.dumps(mod, indent=2).encode("utf-8")
+                out.writestr(info, data)
+    os.replace(tmp, path)
+    print("[mods] browser: turned off mixin configs of " + name + ": " + ", ".join(drop))
+PYMODS
 # the built-in "eaglermodloader" mod: mixins that start the mods' entrypoints
 IM="$WORK/internal-mod"; rm -rf "$IM"; mkdir -p "$IM/classes" "$IM/stub/eaglermodloader/runtime"
 cat > "$IM/stub/eaglermodloader/runtime/GeneratedMods.java" <<'EOF'
