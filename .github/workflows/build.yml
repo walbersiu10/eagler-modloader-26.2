@@ -148,8 +148,9 @@ jobs:
         working-directory: workspace
         env:
           RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release == true }}
-          # test builds keep readable names in crash reports; releases don't
-          DIAGNOSTIC: ${{ inputs.diagnostic == true || !(startsWith(github.ref, 'refs/tags/v') || inputs.release == true) }}
+          # diagnostic builds keep readable names in crash reports, but they need much more
+          # memory to compile: only run them when asked for (manual run, diagnostic ticked)
+          DIAGNOSTIC: ${{ inputs.diagnostic == true }}
           EAGLER_BUILD_CAP_MIB: "13312"
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
         run: |
