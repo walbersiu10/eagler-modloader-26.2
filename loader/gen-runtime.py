@@ -153,10 +153,27 @@ def main():
         for key, eps in sorted(m["entrypoints"].items()):
             for ep in eps:
                 adapter, value = ep["adapter"], ep["value"]
-                if adapter != "default":
+                if adapter == "kotlin":
+                    # fabric-language-kotlin: a Kotlin "object" (its static INSTANCE field) or a class
+                    # with a no-argument constructor, like Fabric's KotlinAdapter. "Class::method"
+                    # handles are not used by the mods here.
+                    jcls = value.replace('$', '.')
+                    mem = None if "::" in value else class_members(classes, value)
+                    if mem is None:
+                        warnings.append("%s: entrypoint '%s' uses the 'kotlin' language adapter, which isn't supported here; skipped" % (m["id"], value))
+                        continue
+                    own = "L" + value.replace('.', '/') + ";"
+                    if any(acc & 0x0008 and desc == own for acc, desc in mem[0].get("INSTANCE", [])):
+                        expr = "%s.INSTANCE" % jcls
+                    elif any(desc == "()V" for acc, desc in mem[1].get("<init>", [])):
+                        expr = "new %s()" % jcls
+                    else:
+                        warnings.append("%s: entrypoint '%s' is not a Kotlin object and has no no-argument constructor; skipped" % (m["id"], value))
+                        continue
+                elif adapter != "default":
                     warnings.append("%s: entrypoint '%s' uses the '%s' language adapter, which isn't supported; skipped" % (m["id"], value, adapter))
                     continue
-                if "::" in value:
+                elif "::" in value:
                     cls, member = value.split("::", 1)
                     jcls = cls.replace('$', '.')
                     mem = class_members(classes, cls)
