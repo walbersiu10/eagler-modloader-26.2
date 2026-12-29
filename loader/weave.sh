@@ -32,9 +32,16 @@ RUN="$WORK/run"; rm -rf "$RUN" "$RUN-patched" "$WORK/disabled-injectors.txt"; mk
 cp "$REPO"/mods/*.jar "$RUN/mods/" 2>/dev/null || true
 # Leave out FerriteCore's fastmap mixins, so blocks keep their
 # plain state lists and property lookups instead of FastMap.
+# Leave out Lithium's mixins too: its block-entity ticking hooks are the only mod code in
+# Level.tickBlockEntities, where the client crashes with a NullPointerException when a world
+# loads (its sleeping tickers have no position), and its particle hook calls
+# AtomicInteger.compareAndExchange, which the browser does not have.
 python3 - "$RUN/mods" <<'PYMODS'
 import json, os, sys, zipfile
-OFF = {"ferritecore": ["ferritecore.fastmap.mixin.json"]}
+OFF = {
+    "ferritecore": ["ferritecore.fastmap.mixin.json"],
+    "lithium": ["lithium.mixins.json", "lithium-fabric.mixins.json"],
+}
 for name in sorted(os.listdir(sys.argv[1])):
     if not name.endswith(".jar"):
         continue
